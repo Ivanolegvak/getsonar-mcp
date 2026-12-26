@@ -46,6 +46,9 @@ v0.3.5 (2026-12-26): wording only (truth audit, #1185): the free lookup
 gives name, number, status and legal form; no time promises; the lookup
 reads the register live or from SONAR's copy (LEI records in some
 countries), full country list; README and listings corrected.
+v0.3.6 (2026-12-26): wording only (#1212): company_lookup names Hong Kong
+(8-digit BRN or exact name, live local companies) and the US (pass the
+state; Texas finds franchise-tax active companies only).
 """
 
 from __future__ import annotations
@@ -189,9 +192,15 @@ def register_tools(mcp: Any) -> None:
         only; IN, AE, SA, MY, QA, BH, OM, KW, JE, GG, IM, PH, TH, NG, CN, MA,
         PA, GR, AD, ID, KY from LEI records only (a miss there means "no LEI
         record", not "not registered").
-        US needs `state`: every state but California (NY, CO, OR, CT, TX, PA,
-        FL, IA, DC read by SONAR; the others through Clerkfield, up to a
-        minute). Switzerland (CH) is not connected yet.
+        Hong Kong (HK): by the 8-digit Business Registration Number (BRN,
+        which replaced the old CR number) or the exact name; live local
+        companies only, so a dissolved company is NOT_FOUND.
+        United States (US): there is no national register, so pass `state`
+        with the exact name or the state file number. Every state but
+        California (NY, CO, OR, CT, TX, PA, FL, IA, DC read by SONAR; the
+        others through Clerkfield, up to a minute). In Texas only companies
+        active for franchise tax are found. Switzerland (CH) is not connected
+        yet.
 
         Args:
             country: ISO 3166-1 alpha-2 code of the register, e.g. "GB"
@@ -200,7 +209,7 @@ def register_tools(mcp: Any) -> None:
             registration_number: The register's number (GB company number,
                 FR SIREN, CZ / SK ICO, NO orgnr, PL KRS, ...). Matched
                 exactly; decides alone when given. Prefer it when known
-            state: US only (required there): 2-letter state code
+            state: US only (required there): 2-letter state code, e.g. "DE"
             include: Also return the found company's "officers" (GB, CZ, SK,
                 NO, FR) and / or latest "filings" (GB, FR), at no extra cost
                 (on the free lookup: the officer count, no names)
