@@ -1,16 +1,15 @@
-# Publishes getsonar-mcp to PyPI (Trusted Publishing, no token) and then
-# to the official MCP Registry (GitHub OIDC login, no token).
+# Publishes getsonar-mcp to PyPI (Trusted Publishing, no token).
 # Runs on a published GitHub release or manually (workflow_dispatch).
 #
+# The official MCP Registry step is NOT here any more: since 2026-12-03 the
+# registry name is report.getsonar/sonar-mcp (domain namespace, HTTP proof at
+# https://getsonar.report/.well-known/mcp-registry-auth). GitHub OIDC only
+# grants io.github.<owner>/*, and the Ed25519 signing key stays on the
+# operator's machine, so the operator publishes the registry entry by hand
+# after this workflow: see DIRECTORIES.md step 3.
+#
 # Re-runnable: if this version is already on PyPI (PyPI never accepts the
-# same version twice), the upload is skipped and the registry job still
-# runs, so a re-run (or a manual dispatch) finishes a release whose registry
-# step failed, without anyone signing in with `mcp-publisher login github`.
-# It cannot refresh an entry that is already published: the registry never
-# accepts the same version twice either. Changing the entry needs a new
-# version in every file (PyPI and registry together); a server.json-only
-# version bump fails here, because the registry job waits for that version
-# on PyPI.
+# same version twice), the upload is skipped.
 name: publish
 
 on:
@@ -44,24 +43,3 @@ jobs:
         if: steps.check.outputs.exists != 'true'
       - run: uv publish --trusted-publishing always --check-url https://pypi.org/simple/
         if: steps.check.outputs.exists != 'true'
-
-  registry:
-    needs: pypi
-    runs-on: ubuntu-latest
-    permissions:
-      id-token: write
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-      - name: Wait until the version is visible on PyPI
-        run: |
-          VERSION=$(python3 -c "import json;print(json.load(open('server.json'))['version'])")
-          for i in $(seq 1 30); do
-            curl -sf "https://pypi.org/pypi/getsonar-mcp/$VERSION/json" >/dev/null && exit 0
-            sleep 10
-          done
-          echo "getsonar-mcp $VERSION not on PyPI yet" >&2; exit 1
-      - name: Install mcp-publisher
-        run: curl -sL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
-      - run: ./mcp-publisher login github-oidc
-      - run: ./mcp-publisher publish

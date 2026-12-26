@@ -57,7 +57,9 @@ def test_readme_puts_the_hosted_server_first() -> None:
     install = README[README.index("## Installation") : README.index("## Configuration")]
     assert install.index(REMOTE_MCP_URL) < install.index("uvx getsonar-mcp")
     assert f"claude mcp add --transport http sonar {REMOTE_MCP_URL}" in install
-    assert f'"url": "{REMOTE_MCP_URL}"' in install  # Cursor
+    # Cursor: local only. Its sign-in address is not on the hosted server's
+    # redirect allowlist (mcp-remote/src/redirects.ts), so no hosted snippet.
+    assert f'"url": "{REMOTE_MCP_URL}"' not in install
     assert f"codex mcp add sonar --url {REMOTE_MCP_URL}" in install
     assert f'url = "{REMOTE_MCP_URL}"' in install  # Codex config.toml
     assert "Add custom connector" in install
@@ -74,7 +76,9 @@ def test_pricing_and_scope_copy() -> None:
         assert not re.search(r"\$\d", text), f"{fname}: prices are in euro"
         assert "zefix" not in low, fname
     assert "€0.50" in README and "€6.00" in README
-    assert "first API call is free" in README
+    # 2026-12-13: no free call for a new account, one free lookup.
+    assert "first company found is free" in README
+    assert "first API call is free" not in README
 
 
 def test_server_json_limits() -> None:
@@ -254,3 +258,13 @@ def test_mirror_plugin_folder_has_exactly_the_allowed_files(tmp_path: Path) -> N
     assert (folder / "icon.png").read_bytes() == (ROOT / "icon.png").read_bytes()
     manifests = [p for p in out.rglob(".claude-plugin") if ".git" not in p.parts]
     assert manifests == [folder / ".claude-plugin"]
+
+
+def test_listing_descriptions_agree_and_claim_no_compliance() -> None:
+    # Catalogues (Official MCP Registry, mcpmarket, Claude Desktop bundles)
+    # copy these one-liners; they must say the same thing and never present
+    # SONAR as a compliance decision (WQ-20261129-011).
+    assert SERVER["description"] == MANIFEST["description"]
+    low = SERVER["description"].lower()
+    assert "kyb" in low and "aid" in low
+    assert "complian" not in low

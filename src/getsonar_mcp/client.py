@@ -494,6 +494,8 @@ def format_lookup(result: dict) -> str:
         )
     if result.get("coverage_note"):
         lines.append(f"- Coverage: {result['coverage_note']}")
+    if result.get("names_note"):
+        lines.append(f"- Names: {result['names_note']}")
     if result.get("sandbox"):
         lines.append("- Sandbox answer (test key): a fixed, made-up scenario.")
     lines.append(f"- {_price_line(result)}")
@@ -521,6 +523,9 @@ def format_officers(result: dict) -> str:
         "- Details not published: the business opted out of publication; no officers "
         "are given."
         if result.get("restricted")
+        else f"- {result['officers_count']} on the register. "
+        f"Names: {result.get('names_note') or ''}"
+        if isinstance(result.get("officers_count"), int)
         else f"- {current} current, {len(officers) - current} former"
         + (
             ""

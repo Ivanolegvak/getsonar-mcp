@@ -122,7 +122,7 @@ OFFICERS = {
     "history": True,
     "checked_at": "2026-11-07T10:00:00Z",
     "price_cents": 0,
-    "free_lookups_remaining": 99,
+    "free_lookups_remaining": 0,
     "sandbox": False,
     "request_id": "u_1",
 }
@@ -132,7 +132,7 @@ USAGE = {
     "total_requests": 1,
     "free_trial_remaining": 1,
     "balance_cents": 500,
-    "free_lookups_remaining": 100,
+    "free_lookups_remaining": 1,
     "by_endpoint": {"findings": 1},
 }
 
@@ -349,7 +349,7 @@ def test_stdio_lists_tools_and_calls_fake_api(fake_api: str) -> None:
                     bal = _text(await session.call_tool("account_balance", {}))
                     assert "Free trial calls remaining: **1**" in bal
                     assert "€5.00" in bal
-                    assert "Free company lookups remaining: **100**" in bal
+                    assert "Free company lookups remaining: **1**" in bal
 
     anyio.run(run)
 

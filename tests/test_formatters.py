@@ -35,7 +35,7 @@ def _lookup(**over) -> dict:
         "coverage_note": None,
         "checked_at": "2026-11-07T10:00:00Z",
         "price_cents": 0,
-        "free_lookups_remaining": 100,
+        "free_lookups_remaining": 1,
         "sandbox": False,
         "request_id": "lk_2",
     }

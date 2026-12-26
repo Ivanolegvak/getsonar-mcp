@@ -38,6 +38,14 @@ Registry entry carries the hosted server under ``remotes`` (#589).
 v0.3.3 (2026-11-25): no tool changes; the self-hosted HTTP transport binds
 127.0.0.1 by default, checks Host / Origin, and needs an opt-in plus a
 bearer token to listen beyond localhost (``http_server.py``).
+v0.3.4 (2026-12-19): one free lookup per account (was 100 for older
+accounts), and a free lookup never returns directors' or owners' names:
+the officer count and a ``names_note`` instead (company_lookup with
+include=officers, company_officers).
+v0.3.5 (2026-12-26): wording only (truth audit, #1185): the free lookup
+gives name, number, status and legal form; no time promises; the lookup
+reads the register live or from SONAR's copy (LEI records in some
+countries), full country list; README and listings corrected.
 """
 
 from __future__ import annotations
@@ -69,16 +77,18 @@ SERVER_INSTRUCTIONS = (
     "media. It is a due-diligence aid, not a regulated AML/KYC provider: "
     "present results as findings for a human to review, never as a "
     "compliance decision. Pick the cheapest tool that answers the question: "
-    "company_lookup (EUR 0.01, only when the company is found; the first 100 "
-    "found are free) for 'does this company exist / is it registered / is it "
-    "active or in good standing'; company_officers (same price) for its "
-    "directors; kyb_findings (EUR 0.50) for sanctions, PEP, offshore-leak, "
-    "ownership and adverse-media screening; kyb_run_submit (EUR 6.00) only "
+    "company_lookup (EUR 0.01, only when the company is found; a new "
+    "account's first one found is free: name, number, status and legal form "
+    "only, without directors' or owners' names) for 'does this company exist / is it registered / "
+    "is it active or in good standing'; company_officers (same price) for its "
+    "directors; kyb_findings (EUR 0.50) for sanctions, PEP, offshore-leak "
+    "and adverse-media screening, with owners where the national register "
+    "publishes them; kyb_run_submit (EUR 6.00) only "
     "when the user asks for a full written KYB report. Always pass the "
     "country (ISO code) and, when known, the registration number and "
     "website: without a country no register is searched. Call "
-    "account_balance before a batch of paid calls. A new account's first "
-    "findings or report call is free."
+    "account_balance before a batch of paid calls. Every findings or report "
+    "call is paid from the prepaid balance."
 )
 
 TOOL_NAMES = (
@@ -158,21 +168,30 @@ def register_tools(mcp: Any) -> None:
         registered, is it active, is it in good standing?
 
         Use this first for any "is X a real / registered / active company"
-        question; it is the cheapest call. One live search of the official
-        register, about a second. Returns FOUND / NOT_FOUND / AMBIGUOUS with
-        the full register record: legal name, number, status (active /
+        question; it is the cheapest call. One search of the country's
+        company register (live, or SONAR's regularly refreshed copy of it;
+        in some countries LEI records instead, see below). Returns
+        FOUND / NOT_FOUND / AMBIGUOUS with the register record: legal name, number, status (active /
         inactive), good_standing (overdue filings, strike-off, insolvency),
         legal form, incorporation date, address, VAT number, previous names,
         US registered agent. The name must match exactly (case, punctuation
         and legal-form spelling aside); a look-alike name is NOT_FOUND.
         No sanctions, PEP or adverse-media screening: use kyb_findings.
 
-        Price: EUR 0.01 only when the company is found (the first 100 found
-        lookups per account are free); NOT_FOUND costs nothing.
+        Price: EUR 0.01 only when the company is found (a new account's
+        first lookup that finds a company is free); NOT_FOUND costs nothing.
+        The free lookup gives the name, number, status and legal form (and
+        the officer count) only: the address and directors' and owners'
+        names come with a paid call.
 
-        Countries: GB, FR, CZ, SK, NO, FI, EE, LV, US (by name or number);
-        PL, BE, BR by registration_number only. US needs `state` (NY, CO, OR,
-        CT, TX, PA, FL, IA, DC). Switzerland (CH) is not connected yet.
+        Countries: GB, FR, CZ, SK, NO, FI, EE, LV, CY, SG, IE, SE, JP, HK, AU,
+        IL, UA, US (by name or number); PL, BE, BR, CA by registration_number
+        only; IN, AE, SA, MY, QA, BH, OM, KW, JE, GG, IM, PH, TH, NG, CN, MA,
+        PA, GR, AD, ID, KY from LEI records only (a miss there means "no LEI
+        record", not "not registered").
+        US needs `state`: every state but California (NY, CO, OR, CT, TX, PA,
+        FL, IA, DC read by SONAR; the others through Clerkfield, up to a
+        minute). Switzerland (CH) is not connected yet.
 
         Args:
             country: ISO 3166-1 alpha-2 code of the register, e.g. "GB"
@@ -184,6 +203,7 @@ def register_tools(mcp: Any) -> None:
             state: US only (required there): 2-letter state code
             include: Also return the found company's "officers" (GB, CZ, SK,
                 NO, FR) and / or latest "filings" (GB, FR), at no extra cost
+                (on the free lookup: the officer count, no names)
         """
         if not company_name.strip() and not registration_number.strip():
             return "⚠️  Give company_name or registration_number."
@@ -218,8 +238,9 @@ def register_tools(mcp: Any) -> None:
         officers together with the register check, call company_lookup with
         include=["officers"] instead: one call, one price.
 
-        Price: EUR 0.01 only when the register holds the company (free
-        lookups first); NOT_FOUND costs nothing.
+        Price: EUR 0.01 only when the register holds the company (a new
+        account's free lookup is used first and then gives the officer count
+        only, no names); NOT_FOUND costs nothing.
         Countries: GB, CZ, SK, NO, FR (GB, CZ, SK also list former officers).
 
         Args:
@@ -254,17 +275,19 @@ def register_tools(mcp: Any) -> None:
         vat_number: str = "",
     ) -> str:
         """Screen a company for KYB risk: sanctions and PEP matches,
-        offshore-leak records, regulatory records, beneficial owners and
-        adverse media, plus the company register's answer (registry_match,
-        good standing). Structured findings, each naming the kind of source;
+        offshore-leak records, regulatory records and adverse media, plus
+        the company register's answer (registry_match, good standing) and
+        beneficial owners where the national register publishes them (many
+        registers do not: then no owners are returned). Structured findings, each naming the kind of source;
         no AI-written summary.
 
         Use this for "screen / vet / check X for sanctions, PEP or bad
         press". For only "does it exist / is it active", company_lookup is
-        far cheaper. Usually 30-90 s (the tool waits for queued results).
+        far cheaper. Often under a minute, sometimes longer (the tool waits
+        for queued results).
 
         Charges EUR 0.50 per call to your SONAR balance, even when nothing
-        is found (a new account's first call is free). Rate limit: 10 calls a minute per key.
+        is found. Rate limit: 10 calls a minute per key.
 
         Args:
             company_name: Legal name of the company (e.g. "Tesco PLC")
@@ -303,12 +326,11 @@ def register_tools(mcp: Any) -> None:
     ) -> str:
         """Order a full written KYB due-diligence report (async). Use ONLY
         when the user asks for a full or written report. Charges EUR 6.00
-        per call to your SONAR balance (a new account's first call is free).
-        For a quick check use
+        per call to your SONAR balance. For a quick check use
         company_lookup (EUR 0.01) or kyb_findings (EUR 0.50).
 
-        Returns a run_id immediately; poll check_report_status after 1-3
-        minutes. The report has everything kyb_findings returns plus a
+        Returns a run_id immediately; poll check_report_status after a
+        minute or two (a report can take several minutes). The report has everything kyb_findings returns plus a
         PASS / REVIEW / FLAG verdict per check, risk flags, a written
         summary and next steps for a human reviewer.
 
@@ -351,8 +373,7 @@ def register_tools(mcp: Any) -> None:
         No register, sanctions or PEP screening: kyb_findings covers those
         and adverse media at the same price, so prefer it unless the user
         wants news and reviews only.
-        Charges EUR 0.50 per call to your SONAR balance (a new account's
-        first call is free).
+        Charges EUR 0.50 per call to your SONAR balance.
 
         Args:
             company_name: Company to screen
@@ -382,7 +403,7 @@ def register_tools(mcp: Any) -> None:
         """Poll the status of an async report submitted via kyb_run_submit.
 
         Returns a compact summary of the report when status='completed'.
-        Reports usually complete in about 2 minutes, up to about 4. Free (no charge).
+        Poll until status is 'completed'. Free (no charge).
 
         Args:
             run_id: The run_id returned by kyb_run_submit
@@ -417,9 +438,9 @@ def register_tools(mcp: Any) -> None:
 
         Call it before a batch of paid calls to know whether they will be
         free, paid or refused (402). Prices: company_lookup and
-        company_officers EUR 0.01 when found (100 free per account),
-        kyb_findings / adverse_media EUR 0.50, kyb_run_submit EUR 6.00. A new
-        account's first findings or report call is free.
+        company_officers EUR 0.01 when found (a new account's first one is
+        free), kyb_findings / adverse_media EUR 0.50, kyb_run_submit EUR 6.00.
+        Accounts created before 2026-12-13 may still have a free call left.
         """
         api_key = get_api_key_from_env()
         result = await call_sonar("GET", "/v1/usage", api_key)

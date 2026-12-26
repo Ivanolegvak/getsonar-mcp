@@ -11,7 +11,7 @@ startCommand:
     properties:
       sonarApiKey:
         type: string
-        description: "SONAR API key (sk-sonar-...) from https://getsonar.report/developer/keys. Your first API call is free."
+        description: "SONAR API key (sk-sonar-...) from https://getsonar.report/developer/keys. Your first company found is free."
       sonarApiBase:
         type: string
         default: "https://api.getsonar.report"

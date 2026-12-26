@@ -1,29 +1,29 @@
-<!-- mcp-name: io.github.Ivanolegvak/sonar-mcp -->
+<!-- mcp-name: report.getsonar/sonar-mcp -->
 
 # getsonar-mcp
 
 [![PyPI version](https://img.shields.io/pypi/v/getsonar-mcp.svg)](https://pypi.org/project/getsonar-mcp/)
-[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-listed-4f46e5)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.Ivanolegvak/sonar-mcp)
+[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-listed-4f46e5)](https://registry.modelcontextprotocol.io/v0/servers?search=report.getsonar/sonar-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Getsonar Mcp on AI Agents Listing](https://aiagentslisting.com/getsonar-mcp/badge.svg?claim=da803e32c22464740a0b0b1eec240924)](https://aiagentslisting.com/mcp/getsonar-mcp)
 
 MCP server for [SONAR](https://getsonar.report/integrations?utm_source=mcp-readme&utm_medium=directory&utm_campaign=mcp-2026q4): **KYB due diligence on vendors, partners and resellers**, callable from your AI assistant.
 
-Ask Claude, Cursor or Windsurf whether a company exists and is in good standing, or to screen it, and it gets back the official register record, sanctions and PEP matches, ICIJ Offshore Leaks hits and adverse media, each finding naming the kind of source it came from.
+Ask Claude, Cursor or Windsurf whether a company exists and is in good standing, or to screen it, and it gets back the company register record, sanctions and PEP matches, offshore-leak records and adverse media, each finding naming the kind of source it came from.
 
 > SONAR is a due-diligence aid built on public records. It is **not** a regulated AML/KYC provider and its output is not a compliance decision: a human reviews the findings.
 
 ## Features
 
-- **Company register lookup**: a live search of the official register in about a second (GB, FR, CZ, SK, NO, FI, EE, LV and 9 US states; PL, BE, BR by number): exists or not, active, good standing, legal form, address, VAT number, previous names, officers and filings. €0.01 only when the company is found
-- **Company registries in the KYB check**: official company registries in 10+ countries for legal name, number, status, address, officers and owners
-- **Sanctions and PEP screening**: native OFAC, UN, UK OFSI and Swiss SECO lists plus the OpenSanctions aggregator
-- **ICIJ Offshore Leaks**: Panama, Paradise and Pandora Papers, Bahamas Leaks
-- **Regulatory registers**: UK FCA Register, UK Disqualified Directors, The Gazette insolvency notices
-- **Adverse media**: 10-year lookback on news, complaints and reviews
-- **Three call shapes**: a register lookup (about 1 s), structured screening findings (30-90 s; the tools poll the API's 202 + poll URL for you) or a full written report (async, about 3 min)
+- **Company register lookup**: a search of the company register, live or from SONAR's regularly refreshed copy (more than 40 countries; in some of them only LEI records, so a miss there means "no LEI record"; PL, BE, BR and CA by number only; every US state but California): exists or not, active, good standing, legal form, address, VAT number, previous names, officers and filings where the register publishes them. €0.01 only when the company is found
+- **Company registers in the KYB check**: national company registers in many countries for legal name, number, status, address, and officers and owners where the register publishes them (many registers publish no owners)
+- **Sanctions and PEP screening**: eight sanctions lists (among them the US, EU, UN, UK and Swiss lists) and PEP data
+- **Offshore-leak records**: Panama, Paradise and Pandora Papers, Bahamas Leaks
+- **UK regulatory records**: financial regulator, disqualified directors and insolvency notices
+- **Adverse media**: news, complaints and reviews from up to 10 years back
+- **Three call shapes**: a register lookup (the quickest), structured screening findings (the tools poll the API's 202 + poll URL for you) or a full written report (async, can take several minutes)
 
-Works with **Claude.ai**, **Claude Desktop**, **Claude Code**, **Cursor**, **Codex CLI**, **Windsurf**, **VS Code** and any other [Model Context Protocol](https://modelcontextprotocol.io) client. Listed in the official MCP Registry as `io.github.Ivanolegvak/sonar-mcp`.
+Works with **Claude.ai**, **Claude Desktop**, **Claude Code**, **Cursor**, **Codex CLI**, **Windsurf**, **VS Code** and any other [Model Context Protocol](https://modelcontextprotocol.io) client. Listed in the official MCP Registry as `report.getsonar/sonar-mcp`.
 
 ## Pricing
 
@@ -31,12 +31,12 @@ The API is pay per call:
 
 | Call | Price |
 |---|---|
-| Company lookup (`company_lookup`, `company_officers`) | €0.01 when the company is found, free when not; the first 100 found are free |
+| Company lookup (`company_lookup`, `company_officers`) | €0.01 when the company is found, free when not; a new account's first one found is free |
 | `/findings` (`kyb_findings`, `adverse_media`) | €0.50 |
 | `/run` (`kyb_run_submit`) | €6.00 |
 | `check_report_status`, `account_balance` | free |
 
-**Your first API call is free** (a findings or report call; lookups have their own 100 free). After that, calls are paid from a prepaid balance: top up from €5 at [getsonar.report/developer/keys](https://getsonar.report/developer/keys?from=mcp&utm_source=mcp-readme&utm_medium=directory&utm_campaign=mcp-2026q4). Plans and the web app's free tier are on [getsonar.report/pricing](https://getsonar.report/pricing?utm_source=mcp-readme&utm_medium=directory&utm_campaign=mcp-2026q4).
+**Your first company found is free.** Every other call is paid from a prepaid balance: top up from €5 at [getsonar.report/developer/keys](https://getsonar.report/developer/keys?from=mcp&utm_source=mcp-readme&utm_medium=directory&utm_campaign=mcp-2026q4). The web app's prices are on [getsonar.report/pricing](https://getsonar.report/pricing?utm_source=mcp-readme&utm_medium=directory&utm_campaign=mcp-2026q4).
 
 ## Installation
 
@@ -107,21 +107,7 @@ The `getsonar-kyb` Claude plugin (the `claude-plugin/` folder of this repository
 
 ### Cursor
 
-Hosted: edit `~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (one project):
-
-```json
-{
-  "mcpServers": {
-    "sonar": {
-      "url": "https://sonar-mcp.sonar-mcp-remote.workers.dev/mcp"
-    }
-  }
-}
-```
-
-Cursor opens the sign-in page when it first connects. If sign-in reports an invalid redirect URL, update Cursor or use the local server.
-
-Local alternative, same file:
+Local server (the hosted server does not accept Cursor's sign-in address yet): edit `~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (one project):
 
 ```json
 {
@@ -220,7 +206,7 @@ Gemini CLI, Zed, Continue.dev, Cline and other clients run the local server with
 |---|---|---|
 | `company_lookup` | Register check: does the company exist, is it active and in good standing | €0.01 if found |
 | `company_officers` | A company's officers from its register, current and former | €0.01 if found |
-| `kyb_findings` | KYB screening: sanctions, PEP, owners, adverse media and the register | €0.50 |
+| `kyb_findings` | KYB screening: sanctions, PEP, owners where the register publishes them, adverse media and the register | €0.50 |
 | `kyb_run_submit` | Submit a full KYB report, returns a `run_id` | €6.00 |
 | `adverse_media` | Negative news, complaints and reviews | €0.50 |
 | `check_report_status` | Poll a report submitted with `kyb_run_submit` | free |
@@ -241,7 +227,7 @@ Input:
 { "country": "GB", "company_name": "Tesco PLC", "include": ["officers", "filings"] }
 ```
 
-`country` (ISO code) is required, plus `company_name` or `registration_number` (a number is matched exactly and decides alone; PL, BE and BR take a number only). `state` is required for the US (NY, CO, OR, CT, TX, PA, FL, IA, DC). `include` is optional and free: `officers` (GB, CZ, SK, NO, FR) and `filings` (GB, FR) of the found company.
+`country` (ISO code) is required, plus `company_name` or `registration_number` (a number is matched exactly and decides alone; PL, BE and BR take a number only). `state` is required for the US: every state but California (NY, CO, OR, CT, TX, PA, FL, IA, DC read by SONAR; the others through a data partner, which can take up to a minute). `include` is optional and free: `officers` (GB, CZ, SK, NO, FR) and `filings` (GB, FR) of the found company.
 
 The name rule is strict: case, punctuation, accents and the spelling of the legal form are set aside, any other difference is another company, so a look-alike name is `NOT_FOUND`.
 
@@ -336,9 +322,9 @@ Input: none. Output:
 ```markdown
 # Account usage: 2026-11
 - Calls this month: **0**
-- Free trial calls remaining: **1** (granted once at signup)
+- Free trial calls remaining: **0**
 - Pre-paid balance: **€5.00**
-- Free company lookups remaining: **100** (spent only when a lookup finds the company)
+- Free company lookups remaining: **1** (granted once at signup, spent only when a lookup finds the company)
 ```
 
 ## Example prompts
@@ -390,20 +376,20 @@ The MCP server is a thin client over the SONAR REST API. To call it directly:
 ```bash
 export SONAR_API_KEY=sk-sonar-YOUR_KEY_HERE
 
-# Register lookup: about 1 s, €0.01 when found (100 free), free when not
+# Register lookup: €0.01 when found (the first one free), free when not
 curl -X POST 'https://api.getsonar.report/v1/companies/lookup' \
   -H "X-API-Key: $SONAR_API_KEY" \
   -H 'Content-Type: application/json' \
   -d '{"country":"GB","company_name":"Tesco PLC","include":["officers"]}'
 
-# Structured findings: 30-90 s, €0.50. 200 within ?wait= s (default 120),
+# Structured findings: €0.50. 200 within ?wait= s (default 120),
 # else 202 {"job_id", "poll_url"}: GET the poll_url until 200
 curl -X POST 'https://api.getsonar.report/v1/agents/kyb-diligence/findings' \
   -H "X-API-Key: $SONAR_API_KEY" \
   -H 'Content-Type: application/json' \
   -d '{"company_name":"Tesco PLC","website":"https://www.tesco.com","country":"GB"}'
 
-# Full report: async, about 3 min, €6.00; returns {"run_id": ..., "status": "pending"}
+# Full report: async, can take several minutes, €6.00; returns {"run_id": ..., "status": "pending"}
 curl -X POST 'https://api.getsonar.report/v1/agents/kyb-diligence/run' \
   -H "X-API-Key: $SONAR_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -419,7 +405,7 @@ curl -X POST 'https://api.getsonar.report/v1/agents/kyb-diligence/run/RUN_ID/sha
 curl 'https://api.getsonar.report/v1/usage' -H "X-API-Key: $SONAR_API_KEY"
 ```
 
-Agents: `kyb-diligence` (registries, sanctions, PEP, UBOs, adverse media) and `adverse-media` (negative news only). The `website` field must be an `http://` or `https://` URL. Full OpenAPI spec: [api.getsonar.report/docs](https://api.getsonar.report/docs). Developer guide: [getsonar.report/developers](https://getsonar.report/developers?utm_source=mcp-readme&utm_medium=directory&utm_campaign=mcp-2026q4).
+Agents: `kyb-diligence` (registers, sanctions, PEP, owners where the register publishes them, adverse media) and `adverse-media` (negative news only). The `website` field must be an `http://` or `https://` URL. Full OpenAPI spec: [api.getsonar.report/docs](https://api.getsonar.report/docs). Developer guide: [getsonar.report/developers](https://getsonar.report/developers?utm_source=mcp-readme&utm_medium=directory&utm_campaign=mcp-2026q4).
 
 ## Troubleshooting
 
@@ -429,7 +415,7 @@ Agents: `kyb-diligence` (registries, sanctions, PEP, UBOs, adverse media) and `a
 
 **`401 Unauthorized`**: `SONAR_API_KEY` is missing or wrong. Check it at [getsonar.report/developer/keys](https://getsonar.report/developer/keys?from=mcp&utm_source=mcp-readme&utm_medium=directory&utm_campaign=mcp-2026q4).
 
-**`402 Payment Required`**: your free first call (or your 100 free lookups) is used and your balance is too low. Top up from €5 at [getsonar.report/developer/keys](https://getsonar.report/developer/keys?from=mcp&utm_source=mcp-readme&utm_medium=directory&utm_campaign=mcp-2026q4).
+**`402 Payment Required`**: your balance is too low (a new account has one free lookup and no free call). Top up from €5 at [getsonar.report/developer/keys](https://getsonar.report/developer/keys?from=mcp&utm_source=mcp-readme&utm_medium=directory&utm_campaign=mcp-2026q4).
 
 **`403 SANDBOX_KEY`**: a test key only runs `company_lookup`, `company_officers` and `account_balance`. Use a live key for screening and reports.
 
@@ -437,7 +423,7 @@ Agents: `kyb-diligence` (registries, sanctions, PEP, UBOs, adverse media) and `a
 
 **`registry_match: NOT_SEARCHED`** in `kyb_findings`: pass `country` (and `state` for the US).
 
-**Timeouts**: raise `SONAR_API_TIMEOUT`. A full report can take 3+ minutes; poll with `check_report_status` rather than waiting on one call.
+**Timeouts**: raise `SONAR_API_TIMEOUT`. A full report can take several minutes; poll with `check_report_status` rather than waiting on one call.
 
 **`uvx getsonar-mcp` runs an old version**: uvx caches environments. Run `uvx getsonar-mcp@latest` once, or `uv cache clean getsonar-mcp`.
 

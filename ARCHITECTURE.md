@@ -107,7 +107,7 @@ Where the 7 MCP tools are defined and registered (0.3.3):
 
 | Tool | Endpoint | Price |
 |---|---|---|
-| `company_lookup` | `POST /v1/companies/lookup` (`country`, `company_name` / `registration_number`, `state`, `include`) | €0.01 when found (100 free per account) |
+| `company_lookup` | `POST /v1/companies/lookup` (`country`, `company_name` / `registration_number`, `state`, `include`) | €0.01 when found (a new account's first one free) |
 | `company_officers` | `GET /v1/companies/{country}/{number}/officers` | €0.01 when found |
 | `kyb_findings` | `POST /v1/agents/kyb-diligence/findings?wait=` then `GET /v1/agents/findings/{job_id}` on 202 | €0.50 |
 | `kyb_run_submit` | `POST /v1/agents/kyb-diligence/run` (async, returns `run_id`) | €6.00 |
@@ -260,8 +260,8 @@ transport.
 - **Pricing model:** the source of truth for `/run` and `/findings`
   costs is the SONAR pricing page (`/pricing` on getsonar.report).
   Both this doc and `tools.py` reflect that model: €6.00 / `/run`,
-  €0.50 / `/findings`, €0.01 per company found by a lookup (100 free per
-  account), and a new account's first findings or report call is free.
+  €0.50 / `/findings`, €0.01 per company found by a lookup (a new account's
+  first one free); no free findings or report call since 2026-12-13.
 - **SONAR backend internals:** see `docs/SONAR_TECHNICAL_OVERVIEW.md` (path
   from the repo root). The MCP server is a thin client over the public
   SONAR API; the heavy lifting (OSINT collection, Haiku→Sonnet

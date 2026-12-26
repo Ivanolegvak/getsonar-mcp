@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.Ivanolegvak/sonar-mcp",
+  "name": "report.getsonar/sonar-mcp",
   "title": "SONAR: KYB due diligence",
-  "description": "Company register lookups and KYB checks: registries, sanctions, PEP, offshore leaks, adverse media.",
+  "description": "KYB due-diligence aid: company register lookup, sanctions, PEP, offshore leaks and adverse media.",
   "websiteUrl": "https://getsonar.report/integrations",
   "repository": {
     "url": "https://github.com/Ivanolegvak/getsonar-mcp",
@@ -15,7 +15,7 @@
       "sizes": ["any"]
     }
   ],
-  "version": "0.3.3",
+  "version": "0.3.5",
   "remotes": [
     {
       "type": "streamable-http",
@@ -27,7 +27,7 @@
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "getsonar-mcp",
-      "version": "0.3.3",
+      "version": "0.3.5",
       "transport": {
         "type": "stdio"
       },
