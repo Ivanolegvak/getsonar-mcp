@@ -14,7 +14,7 @@ The first time Claude uses it, your client opens a browser window: select **Cont
 
 | Tool | What it answers | Price |
 |---|---|---|
-| `company_lookup` | Does the company exist, is it active and in good standing | €0.01 when found, free when not; a new account's first one found is free |
+| `company_lookup` | Does the company exist, is it active and in good standing | €0.01 when found, free when not; a new account's first one found is free (name, number, status and legal form only) |
 | `company_officers` | The company's officers from its register | €0.01 when found |
 | `kyb_findings` | Sanctions, PEP, offshore-leak and adverse-media screening, owners where the register publishes them | €0.50 |
 | `adverse_media` | Adverse media only: news, complaints and review sites | €0.50 |

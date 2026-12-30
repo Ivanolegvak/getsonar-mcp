@@ -2,9 +2,9 @@
   "manifest_version": "0.4",
   "name": "getsonar-mcp",
   "display_name": "SONAR: KYB due diligence",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "description": "KYB due-diligence aid: company register lookup, sanctions, PEP, offshore leaks and adverse media.",
-  "long_description": "SONAR runs KYB (Know Your Business) due diligence on vendors, partners and resellers from public records: a company register lookup (exists, active, good standing, officers where the register publishes them; LEI records only in some countries), sanctions and PEP lists, offshore-leak records and up to 10 years of adverse media, each finding naming its kind of source. A due-diligence aid, not a regulated AML/KYC provider. Pay per call from your SONAR balance: company lookup EUR 0.01 when found (the first one free), KYB screening EUR 0.50, adverse media EUR 0.50, full report EUR 6.00. The three paid tools are marked as not read-only, so clients can ask before each one. The server sends the company details you ask about, and your API key, only to the SONAR API (api.getsonar.report) and stores nothing on your computer. Privacy policy: https://getsonar.report/privacy",
+  "long_description": "SONAR runs KYB (Know Your Business) due diligence on vendors, partners and resellers from public records: a company register lookup (exists, active, good standing, officers where the register publishes them; LEI records only in some countries), sanctions and PEP lists, offshore-leak records and up to 10 years of adverse media, each finding naming its kind of source. A due-diligence aid, not a regulated AML/KYC provider. Pay per call from your SONAR balance: company lookup EUR 0.01 when found (the first one free: name, number, status and legal form only), KYB screening EUR 0.50, adverse media EUR 0.50, full report EUR 6.00. The three paid tools are marked as not read-only, so clients can ask before each one. The server sends the company details you ask about, and your API key, only to the SONAR API (api.getsonar.report) and stores nothing on your computer. Privacy policy: https://getsonar.report/privacy",
   "author": {
     "name": "SONAR",
     "email": "ivan@getsonar.report",

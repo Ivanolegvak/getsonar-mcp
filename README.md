@@ -15,7 +15,7 @@ Ask Claude, Cursor or Windsurf whether a company exists and is in good standing,
 
 ## Features
 
-- **Company register lookup**: a search of the company register, live or from SONAR's regularly refreshed copy (more than 40 countries; in some of them only LEI records, so a miss there means "no LEI record"; PL, BE, BR and CA by number only; every US state but California): exists or not, active, good standing, legal form, address, VAT number, previous names, officers and filings where the register publishes them. €0.01 only when the company is found
+- **Company register lookup**: a search of the company register, live or from SONAR's regularly refreshed copy (more than 40 countries; in some of them only LEI records, so a miss there means "no LEI record"; PL, BE, BR and CA by number only; every US state but California): exists or not, active, good standing, legal form, address, VAT number, previous names, officers and filings where the register publishes them. €0.01 only when the company is found. A new account's one free lookup gives the name, number, status and legal form only
 - **Company registers in the KYB check**: national company registers in many countries for legal name, number, status, address, and officers and owners where the register publishes them (many registers publish no owners)
 - **Sanctions and PEP screening**: eight sanctions lists (among them the US, EU, UN, UK and Swiss lists) and PEP data
 - **Offshore-leak records**: Panama, Paradise and Pandora Papers, Bahamas Leaks
@@ -36,7 +36,7 @@ The API is pay per call:
 | `/run` (`kyb_run_submit`) | €6.00 |
 | `check_report_status`, `account_balance` | free |
 
-**Your first company found is free.** Every other call is paid from a prepaid balance: top up from €5 at [getsonar.report/developer/keys](https://getsonar.report/developer/keys?from=mcp&utm_source=mcp-readme&utm_medium=directory&utm_campaign=mcp-2026q4). The web app's prices are on [getsonar.report/pricing](https://getsonar.report/pricing?utm_source=mcp-readme&utm_medium=directory&utm_campaign=mcp-2026q4).
+**Your first company found is free**: one free lookup per account, with the name, number, status and legal form only (no address, dates, directors, officers or owners). Every other call is paid from a prepaid balance: top up from €5 at [getsonar.report/developer/keys](https://getsonar.report/developer/keys?from=mcp&utm_source=mcp-readme&utm_medium=directory&utm_campaign=mcp-2026q4). The web app's prices are on [getsonar.report/pricing](https://getsonar.report/pricing?utm_source=mcp-readme&utm_medium=directory&utm_campaign=mcp-2026q4).
 
 ## Installation
 
@@ -227,7 +227,7 @@ Input:
 { "country": "GB", "company_name": "Tesco PLC", "include": ["officers", "filings"] }
 ```
 
-`country` (ISO code) is required, plus `company_name` or `registration_number` (a number is matched exactly and decides alone; PL, BE and BR take a number only). `state` is required for the US: every state but California (NY, CO, OR, CT, TX, PA, FL, IA, DC read by SONAR; the others through a data partner, which can take up to a minute). `include` is optional and free: `officers` (GB, CZ, SK, NO, FR) and `filings` (GB, FR) of the found company.
+`country` (ISO code) is required, plus `company_name` or `registration_number` (a number is matched exactly and decides alone; PL, BE and BR take a number only). `state` is required for the US: every state but California (NY, CO, OR, CT, TX, PA, FL, IA, DC read by SONAR; the others through a data partner, which can take up to a minute). `include` is optional and adds nothing to the price of a paid lookup: `officers` (GB, CZ, SK, NO, FR) and `filings` (GB, FR) of the found company. The free lookup gives neither.
 
 The name rule is strict: case, punctuation, accents and the spelling of the legal form are set aside, any other difference is another company, so a look-alike name is `NOT_FOUND`.
 
@@ -245,6 +245,8 @@ Full answer:
 
 `good_standing` is `false` when the company is closed or the register marks a default or insolvency (GB: accounts or confirmation statement overdue, strike-off pending), and `null` where the register publishes no such markers. `truncated: true` (FR) means the register holds more companies of the name than it returned: search by number. `coverage_note` (US) says what the state register holds, so a `NOT_FOUND` reads for what it is.
 
+On the free lookup the paid fields are `null` with the reason `paid_only`, and the headline carries a "Free lookup" line that says what is left out.
+
 ### `company_officers`
 
 Input:
@@ -253,7 +255,7 @@ Input:
 { "country": "GB", "registration_number": "00445790" }
 ```
 
-Output: a headline (current and former officer counts, price) and the full JSON: name, role, person or company, `appointed_on`, `resigned_on`. GB, CZ, SK, NO, FR. Priced like a lookup.
+Output: a headline (current and former officer counts, price) and the full JSON: name, role, person or company, `appointed_on`, `resigned_on`. GB, CZ, SK, NO, FR. Priced like a lookup. If your one free lookup pays for the call, no officers and no counts are returned; the headline says so.
 
 ### `kyb_findings`
 
@@ -322,9 +324,9 @@ Input: none. Output:
 ```markdown
 # Account usage: 2026-11
 - Calls this month: **0**
-- Free trial calls remaining: **0**
+- Free trial calls remaining: **0** (new accounts get none)
 - Pre-paid balance: **€5.00**
-- Free company lookups remaining: **1** (granted once at signup, spent only when a lookup finds the company)
+- Free company lookups remaining: **1** (spent only when a lookup finds the company)
 ```
 
 ## Example prompts
@@ -341,7 +343,7 @@ The model calls `kyb_findings`, reads the structured findings and points out san
 
 The model calls `kyb_run_submit`, then `check_report_status` until the report is complete.
 
-> "How many free trial calls do I have left?"
+> "What is my balance, and is my free lookup still there?"
 
 The model calls `account_balance`.
 
@@ -376,7 +378,8 @@ The MCP server is a thin client over the SONAR REST API. To call it directly:
 ```bash
 export SONAR_API_KEY=sk-sonar-YOUR_KEY_HERE
 
-# Register lookup: €0.01 when found (the first one free), free when not
+# Register lookup: €0.01 when found, free when not. Your first one found is free,
+# without officers, address or dates
 curl -X POST 'https://api.getsonar.report/v1/companies/lookup' \
   -H "X-API-Key: $SONAR_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -401,7 +404,7 @@ curl 'https://api.getsonar.report/v1/agents/kyb-diligence/run/RUN_ID' -H "X-API-
 # Free public link to the finished report (no key needed to open it); DELETE revokes it
 curl -X POST 'https://api.getsonar.report/v1/agents/kyb-diligence/run/RUN_ID/share' -H "X-API-Key: $SONAR_API_KEY"
 
-# Usage, balance and free trial calls left
+# Usage, balance and free lookups left
 curl 'https://api.getsonar.report/v1/usage' -H "X-API-Key: $SONAR_API_KEY"
 ```
 

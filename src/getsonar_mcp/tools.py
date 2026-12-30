@@ -23,7 +23,7 @@ README, server manifests and the /developers page are checked against it):
   - kyb_run_submit      : full KYB report (AI-written summary, async), €6.00
   - adverse_media       : focused negative-media + complaints check, €0.50
   - check_report_status : poll an async submission, free
-  - account_balance     : balance, free trial call and free lookups left, free
+  - account_balance     : balance, any free calls and free lookups left, free
 
 v0.2.0 (SONAR relaunch T1.2): the competitive_findings /
 competitive_run_submit tools were removed. Competitive Intelligence is
@@ -49,6 +49,11 @@ countries), full country list; README and listings corrected.
 v0.3.6 (2026-12-26): wording only (#1212): company_lookup names Hong Kong
 (8-digit BRN or exact name, live local companies) and the US (pass the
 state; Texas finds franchise-tax active companies only).
+v0.3.7 (2026-12-31): the free lookup gives name, number, status and legal
+form only: no officer count and no dates (#1299), and the formatters say so
+instead of "0 current, 0 former". Mauritius, Seychelles, Cabo Verde and Sao
+Tome and Principe named (LEI records). account_balance no longer says a new
+account gets a free trial call.
 """
 
 from __future__ import annotations
@@ -183,18 +188,17 @@ def register_tools(mcp: Any) -> None:
 
         Price: EUR 0.01 only when the company is found (a new account's
         first lookup that finds a company is free); NOT_FOUND costs nothing.
-        The free lookup gives the name, number, status and legal form (and
-        the officer count) only: the address and directors' and owners'
-        names come with a paid call.
+        The free lookup gives the name, number, status and legal form only:
+        everything else (address, directors' and owners' names) comes with a
+        paid call.
 
         Countries: GB, FR, CZ, SK, NO, FI, EE, LV, CY, SG, IE, SE, JP, HK, AU,
         IL, UA, US (by name or number); PL, BE, BR, CA by registration_number
         only; IN, AE, SA, MY, QA, BH, OM, KW, JE, GG, IM, PH, TH, NG, CN, MA,
-        PA, GR, AD, ID, KY from LEI records only (a miss there means "no LEI
-        record", not "not registered").
+        PA, GR, AD, ID, KY, MU, SC, CV, ST from LEI records only (a miss there
+        means "no LEI record", not "not registered").
         Hong Kong (HK): by the 8-digit Business Registration Number (BRN,
-        which replaced the old CR number) or the exact name; live local
-        companies only, so a dissolved company is NOT_FOUND.
+        which replaced the old CR number) or the name.
         United States (US): there is no national register, so pass `state`
         with the exact name or the state file number. Every state but
         California (NY, CO, OR, CT, TX, PA, FL, IA, DC read by SONAR; the
@@ -212,7 +216,7 @@ def register_tools(mcp: Any) -> None:
             state: US only (required there): 2-letter state code, e.g. "DE"
             include: Also return the found company's "officers" (GB, CZ, SK,
                 NO, FR) and / or latest "filings" (GB, FR), at no extra cost
-                (on the free lookup: the officer count, no names)
+                on a paid lookup (the free lookup gives neither)
         """
         if not company_name.strip() and not registration_number.strip():
             return "⚠️  Give company_name or registration_number."
@@ -248,8 +252,8 @@ def register_tools(mcp: Any) -> None:
         include=["officers"] instead: one call, one price.
 
         Price: EUR 0.01 only when the register holds the company (a new
-        account's free lookup is used first and then gives the officer count
-        only, no names); NOT_FOUND costs nothing.
+        account's free lookup is used first and then lists no officers);
+        NOT_FOUND costs nothing.
         Countries: GB, CZ, SK, NO, FR (GB, CZ, SK also list former officers).
 
         Args:
@@ -442,14 +446,15 @@ def register_tools(mcp: Any) -> None:
         },
     )
     async def account_balance() -> str:
-        """Check the prepaid balance, the free trial call and the free
-        company lookups left, and this month's calls. Free (no charge).
+        """Check the prepaid balance, any free calls and free company
+        lookups left, and this month's calls. Free (no charge).
 
         Call it before a batch of paid calls to know whether they will be
         free, paid or refused (402). Prices: company_lookup and
         company_officers EUR 0.01 when found (a new account's first one is
         free), kyb_findings / adverse_media EUR 0.50, kyb_run_submit EUR 6.00.
-        Accounts created before 2026-12-13 may still have a free call left.
+        New accounts have no free call; accounts created before 2026-12-13
+        may still have one left.
         """
         api_key = get_api_key_from_env()
         result = await call_sonar("GET", "/v1/usage", api_key)
@@ -464,7 +469,7 @@ def register_tools(mcp: Any) -> None:
         lines = [
             f"# Account usage: {period}",
             f"- Calls this month: **{total}**",
-            f"- Free trial calls remaining: **{free_remaining}** (granted once at signup)",
+            f"- Free trial calls remaining: **{free_remaining}** (new accounts get none)",
             f"- Pre-paid balance: **{_euros(balance_cents)}**",
         ]
         if isinstance(free_lookups, int):
@@ -480,13 +485,13 @@ def register_tools(mcp: Any) -> None:
         if free_remaining == 0 and balance_cents < _FINDINGS_CENTS:
             lines.append("")
             lines.append(
-                f"⚠️  Free trial used up and balance is below {_euros(_FINDINGS_CENTS)} "
+                f"⚠️  No free calls left and the balance is below {_euros(_FINDINGS_CENTS)} "
                 f"(the cheapest /findings call). Top up at {KEYS_URL}."
             )
         elif free_remaining == 0 and balance_cents < _RUN_CENTS:
             lines.append("")
             lines.append(
-                "ℹ️  Free trial used up. Balance covers /findings calls but not "
+                "ℹ️  No free calls left. The balance covers /findings calls but not "
                 f"/run reports ({_euros(_RUN_CENTS)} each). Top up at {KEYS_URL}."
             )
         return "\n".join(lines)
